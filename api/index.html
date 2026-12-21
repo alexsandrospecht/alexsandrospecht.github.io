@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="author" content="Alexsandro Specht">
+
+    <title>API · a.specht</title>
+
+    <link rel="canonical" href="https://alexsandrospecht.github.io/api/">
+
+    <meta name="description" content="Alexsandro Specht, Senior Software Engineer, as an API: real JSON endpoints and live GitHub repositories.">
+
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="a.specht">
+    <meta property="og:title" content="API · Alexsandro Specht">
+    <meta property="og:description" content="Alexsandro Specht, Senior Software Engineer, as an API: real JSON endpoints and live GitHub repositories.">
+    <meta property="og:url" content="https://alexsandrospecht.github.io/api/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="API · Alexsandro Specht">
+    <meta name="twitter:description" content="Alexsandro Specht, Senior Software Engineer, as an API: real JSON endpoints and live GitHub repositories.">
+
+    <link  rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.css">
+    <link rel="stylesheet" href="/css/style.min.css">
+
+    <link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
+
+    <style>
+      /* ---------- API page ---------- */
+      .content.api-page { margin: 0; display: flex; }
+      .content.api-page .api { flex: 1; }
+      .api-page ~ .site-footer { margin-top: 0; }
+      @keyframes blink { 50% { opacity: 0; } }
+
+      /* ---------- API explorer ---------- */
+      .api {
+        background: #000;
+        color: #fefefe;
+        padding: 9.6rem 0;
+        position: relative;
+        z-index: 3;
+        overflow: hidden;
+      }
+      .api::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(#2a2a2a 1px, transparent 1.2px);
+        background-size: 2.4rem 2.4rem;
+        pointer-events: none;
+      }
+      .api .container { position: relative; }
+      .api-label {
+        display: inline-block;
+        background: #fefefe;
+        color: #000;
+        font-size: 1.4rem;
+        padding: .2rem 1rem;
+        letter-spacing: .1em;
+      }
+      .api h1 {
+        color: #fefefe;
+        font-size: clamp(4rem, 9vw, 9.6rem);
+        line-height: 1;
+        margin: 2.4rem 0 1.6rem;
+        letter-spacing: .02em;
+      }
+      .api h1 .accent { color: transparent; -webkit-text-stroke: 2px #fefefe; }
+      .api-sub { color: #bdbdbd; margin: 0 0 4.8rem; max-width: 60rem; }
+
+      .api-grid {
+        display: grid;
+        grid-template-columns: minmax(26rem, 36rem) 1fr;
+        gap: 3.2rem;
+        align-items: start;
+      }
+      .endpoints { list-style: none; margin: 0; padding: 0; }
+      .endpoints li + li { margin-top: 1.2rem; }
+      .endpoint {
+        width: 100%;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: .4rem 1.2rem;
+        align-items: center;
+        text-align: left;
+        font: inherit;
+        color: #fefefe;
+        background: transparent;
+        border: 2px solid #fefefe;
+        padding: 1.2rem 1.4rem;
+        cursor: pointer;
+        letter-spacing: .03em;
+        transition: background .2s, color .2s, transform .2s, box-shadow .2s;
+      }
+      .endpoint:hover, .endpoint:focus-visible {
+        transform: translate(-2px, -2px);
+        box-shadow: .4rem .4rem 0 #fefefe;
+        outline: none;
+      }
+      .endpoint[aria-pressed="true"] { background: #fefefe; color: #000; }
+      .endpoint .method {
+        font-size: 1.1rem;
+        font-weight: 700;
+        padding: .1rem .6rem;
+        background: #3c6;
+        color: #000;
+        letter-spacing: .1em;
+      }
+      .endpoint .path { font-weight: 700; font-size: 1.4rem; overflow-wrap: anywhere; }
+      .endpoint .desc {
+        grid-column: 2;
+        font-size: 1.2rem;
+        color: #9a9a9a;
+      }
+      .endpoint[aria-pressed="true"] .desc { color: #555; }
+
+      .response {
+        border: 2px solid #fefefe;
+        box-shadow: .8rem .8rem 0 #fefefe;
+        background: #0b0b0b;
+        min-width: 0;
+      }
+      .response-bar {
+        display: flex;
+        gap: 1.2rem;
+        align-items: center;
+        background: #fefefe;
+        color: #000;
+        font-size: 1.2rem;
+        padding: .4rem 1.2rem;
+        letter-spacing: .05em;
+      }
+      .response-bar .req { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .response-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .8rem 2.4rem;
+        padding: 1.6rem 2rem;
+        border-bottom: 1px dashed #333;
+        font-size: 1.3rem;
+      }
+      .status-pill { font-weight: 700; padding: .1rem .8rem; color: #000; background: #777; }
+      .status-pill.s2 { background: #3c6; }
+      .status-pill.s4 { background: #fc3; }
+      .status-pill.s5 { background: #f55; }
+      .response-meta .k { color: #8a8a8a; }
+      .response-headers {
+        margin: 0;
+        padding: 1.2rem 2rem;
+        border-bottom: 1px dashed #333;
+        font-size: 1.2rem;
+        color: #9a9a9a;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .response-headers b { color: #fefefe; font-weight: 400; }
+      .response-body {
+        margin: 0;
+        padding: 2rem;
+        font-size: 1.35rem;
+        line-height: 1.7;
+        min-height: 26rem;
+        max-height: 48rem;
+        overflow: auto;
+        white-space: pre;
+        color: #fefefe;
+        background: transparent;
+      }
+      .response-body .jk { color: #8ab4ff; }
+      .response-body .js { color: #e8e8e8; }
+      .response-body .jn { color: #fc3; }
+      .response-body .jb { color: #f9a; }
+      .response-body a { color: #e8e8e8; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+      .response-body a:hover { color: #3c6; }
+      .response-body .loading::after { content: "_"; animation: blink 1.1s steps(1) infinite; }
+
+      /* ---------- top navigation, matching the hero ---------- */
+      .navigation { height: auto; position: relative; z-index: 5; }
+      .navigation .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1.6rem;
+        padding-bottom: 1.6rem;
+      }
+      .navigation a.navigation-title {
+        line-height: 1;
+        background: #000;
+        color: #fefefe;
+        padding: .6rem 1.2rem;
+        letter-spacing: .1em;
+        text-transform: none;
+        transition: transform .2s, box-shadow .2s;
+      }
+      .navigation a.navigation-title::before { content: "~/"; opacity: .6; }
+      .navigation a.navigation-title:hover,
+      .navigation a.navigation-title:focus {
+        text-decoration: none;
+        transform: translate(-2px, -2px);
+        box-shadow: .3rem .3rem 0 #323232;
+      }
+      .navigation ul.navigation-list { float: none; padding: 0; display: flex; gap: 1rem; }
+      .navigation ul li a.navigation-link {
+        display: inline-block;
+        margin: 0;
+        line-height: 1;
+        border: 2px solid #000;
+        padding: .5rem 1.4rem;
+        font-size: 1.4rem;
+        letter-spacing: .1em;
+        transition: background .2s, color .2s, transform .2s;
+      }
+      .navigation ul li a.navigation-link:hover,
+      .navigation ul li a.navigation-link:focus,
+      .navigation ul li a.navigation-link[aria-current="page"] {
+        background: #000;
+        color: #fefefe;
+        text-decoration: none;
+      }
+      .navigation ul li a.navigation-link:hover { transform: translateY(-2px); }
+
+      @media (max-width: 860px) {
+        .api-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 600px) {
+        .api { padding: 6.4rem 0; }
+        .response { box-shadow: .5rem .5rem 0 #fefefe; }
+        .response-body { font-size: 1.2rem; padding: 1.6rem; min-height: 20rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .response-meta, .response-headers { padding-left: 1.6rem; padding-right: 1.6rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .response-body .loading::after { animation: none; }
+      }
+
+      /* ---------- footer ---------- */
+      .site-footer {
+        border-top: 2px solid #000;
+        margin-top: 4.8rem;
+        background: #fefefe;
+        position: relative;
+        z-index: 3;
+      }
+      .site-footer .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.6rem;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        font-size: 1.2rem;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+      }
+      .site-footer .footer-actions { display: flex; gap: 1rem; }
+      .site-footer .footer-actions a { white-space: nowrap; }
+      @media (max-width: 600px) {
+        .site-footer .container { flex-wrap: wrap; gap: 1.2rem; }
+      }
+      .site-footer a.dont { border-style: dashed; color: #323232; }
+      .site-footer a.dont:hover,
+      .site-footer a.dont:focus { border-style: solid; border-color: #c33; background: #c33; color: #fefefe; }
+      .site-footer a {
+        border: 2px solid #000;
+        padding: .3rem 1rem;
+        line-height: 1;
+        transition: background .2s, color .2s;
+      }
+      .site-footer a:hover,
+      .site-footer a:focus {
+        background: #000;
+        color: #fefefe;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="wrapper">
+      <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="/">a.specht</a>
+    
+    <ul class="navigation-list float-right">
+      
+      <li class="navigation-item">
+        <a class="navigation-link" href="/about/">About</a>
+      </li>
+      <li class="navigation-item">
+        <a aria-current="page" class="navigation-link" href="/api/">API</a>
+      </li>
+      
+    </ul>
+    
+  </section>
+</nav>
+
+      <div class="content api-page">
+
+  <section class="api" id="api" aria-labelledby="api-title">
+    <div class="container">
+      <span class="api-label">api / v1</span>
+      <h1 id="api-title">I speak <span class="accent">HTTP.</span></h1>
+      <p class="api-sub">Pick an endpoint. These are real requests: the JSON is served by this site, and the repositories come live from the GitHub API.</p>
+
+      <div class="api-grid">
+        <ul class="endpoints">
+          <li><button class="endpoint" type="button" data-ep="me" aria-pressed="false">
+            <span class="method">GET</span><span class="path">/api/me.json</span><span class="desc">who I am</span>
+          </button></li>
+          <li><button class="endpoint" type="button" data-ep="contact" aria-pressed="false">
+            <span class="method">GET</span><span class="path">/api/contact.json</span><span class="desc">how to reach me</span>
+          </button></li>
+          <li><button class="endpoint" type="button" data-ep="repos" aria-pressed="false">
+            <span class="method">GET</span><span class="path">/users/alexsandrospecht/repos</span><span class="desc">live from api.github.com</span>
+          </button></li>
+          <li><button class="endpoint" type="button" data-ep="coffee" aria-pressed="false">
+            <span class="method">GET</span><span class="path">/coffee</span><span class="desc">please don't</span>
+          </button></li>
+        </ul>
+
+        <div class="response" aria-live="polite">
+          <div class="response-bar"><span class="req">GET &mdash;</span></div>
+          <div class="response-meta">
+            <span><span class="status-pill">&mdash;</span></span>
+            <span><span class="k">time</span> <span class="r-time">&mdash;</span></span>
+            <span><span class="k">size</span> <span class="r-size">&mdash;</span></span>
+          </div>
+          <pre class="response-headers"></pre>
+          <pre class="response-body"><span class="loading">select an endpoint</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+      </div>
+
+      <footer class="site-footer">
+        <section class="container">
+          <span>&copy; <span class="year">2026</span> Alexsandro Specht</span>
+          <span class="footer-actions">
+            <a href="/please-dont" class="dont" rel="nofollow">please don't</a>
+            <a href="#" class="to-top">&uarr; top</a>
+          </span>
+        </section>
+      </footer>
+    </main>
+
+    <script>
+      document.querySelectorAll('.site-footer .year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+      document.querySelectorAll('.site-footer .to-top').forEach(function (el) {
+        el.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      });
+    </script>
+
+    <script>
+    (function () {
+      var section = document.getElementById('api');
+      if (!section) return;
+      var buttons = [].slice.call(section.querySelectorAll('.endpoint'));
+      var bar = section.querySelector('.response-bar .req');
+      var pill = section.querySelector('.status-pill');
+      var tEl = section.querySelector('.r-time');
+      var sEl = section.querySelector('.r-size');
+      var hEl = section.querySelector('.response-headers');
+      var body = section.querySelector('.response-body');
+      var reposCache = null;
+      var seq = 0;
+
+      var endpoints = {
+        me:      { url: '/api/me.json' },
+        contact: { url: '/api/contact.json' },
+        repos:   { url: 'https://api.github.com/users/alexsandrospecht/repos?sort=pushed&per_page=30',
+                   headers: ['content-type', 'x-ratelimit-remaining'],
+                   transform: function (list) {
+                     return list
+                       .filter(function (r) { return !r.fork && r.name !== 'alexsandrospecht'; })
+                       .sort(function (a, b) { return a.pushed_at < b.pushed_at ? 1 : -1; })
+                       .slice(0, 6)
+                       .map(function (r) {
+                         return {
+                           name: r.name,
+                           description: r.description,
+                           language: r.language,
+                           stars: r.stargazers_count,
+                           pushed: r.pushed_at ? r.pushed_at.slice(0, 10) : null,
+                           url: r.html_url
+                         };
+                       });
+                   } },
+        coffee:  { fake: { status: 418, text: "I'm a teapot",
+                   body: { error: "I'm a teapot", detail: 'This server brews code, not coffee.', rfc: 'https://www.rfc-editor.org/rfc/rfc2324' } } }
+      };
+
+      function esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function highlight(obj) {
+        var json = esc(JSON.stringify(obj, null, 2));
+        return json.replace(/("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+          function (m, str, colon, lit) {
+            if (str) {
+              if (colon) return '<span class="jk">' + str + '</span>' + colon;
+              var inner = str.slice(1, -1);
+              if (/^https?:\/\//.test(inner)) {
+                return '<span class="js">"<a href="' + inner.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">' + inner + '</a>"</span>';
+              }
+              return '<span class="js">' + str + '</span>';
+            }
+            if (lit) return '<span class="jb">' + m + '</span>';
+            return '<span class="jn">' + m + '</span>';
+          });
+      }
+      function bytes(text) {
+        var n = new Blob([text]).size;
+        return n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB';
+      }
+      function render(id, url, status, statusText, ms, text, headers, data) {
+        bar.textContent = 'GET ' + url;
+        pill.textContent = status + ' ' + statusText;
+        pill.className = 'status-pill s' + String(status).charAt(0);
+        tEl.textContent = Math.round(ms) + ' ms';
+        sEl.textContent = bytes(text);
+        hEl.innerHTML = headers.map(function (h) { return '<b>' + esc(h[0]) + ':</b> ' + esc(h[1]); }).join('\n');
+        hEl.style.display = headers.length ? '' : 'none';
+        body.innerHTML = highlight(data);
+        body.scrollTop = 0;
+      }
+
+      function run(id) {
+        var ep = endpoints[id];
+        var my = ++seq;
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.ep === id ? 'true' : 'false'); });
+
+        if (ep.fake) {
+          var t0f = performance.now();
+          setTimeout(function () {
+            if (my !== seq) return;
+            var txt = JSON.stringify(ep.fake.body);
+            render(id, location.origin + '/coffee', ep.fake.status, ep.fake.text, performance.now() - t0f, txt,
+              [['content-type', 'application/json'], ['x-brewed-by', 'nobody']], ep.fake.body);
+          }, 120);
+          return;
+        }
+
+        var url = ep.url.charAt(0) === '/' ? location.origin + ep.url : ep.url;
+        bar.textContent = 'GET ' + url;
+        pill.textContent = '...';
+        pill.className = 'status-pill';
+        body.innerHTML = '<span class="loading">waiting for response</span>';
+
+        if (id === 'repos' && reposCache) {
+          render(id, url, reposCache.status, reposCache.statusText, reposCache.ms, reposCache.text, reposCache.headers, reposCache.data);
+          return;
+        }
+
+        var t0 = performance.now();
+        fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-cache' })
+          .then(function (res) {
+            return res.text().then(function (text) {
+              var ms = performance.now() - t0;
+              if (my !== seq) return;
+              var data;
+              try { data = JSON.parse(text); } catch (e) { data = { error: 'Response was not JSON' }; }
+              if (res.ok && ep.transform) data = ep.transform(data);
+              var names = ep.headers || ['content-type', 'last-modified', 'etag'];
+              var headers = names
+                .map(function (n) { return [n, res.headers.get(n)]; })
+                .filter(function (h) { return h[1]; });
+              var statusText = res.statusText || (res.ok ? 'OK' : 'Error');
+              render(id, url, res.status, statusText, ms, text, headers, data);
+              if (id === 'repos' && res.ok) {
+                reposCache = { status: res.status, statusText: statusText, ms: ms, text: text, headers: headers, data: data };
+              }
+            });
+          })
+          .catch(function (err) {
+            if (my !== seq) return;
+            render(id, url, 503, 'Service Unavailable', performance.now() - t0, '', [],
+              { error: 'Network error', detail: String(err && err.message || err) });
+          });
+      }
+
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () { run(b.dataset.ep); });
+      });
+
+      // fire the first request when the section comes into view
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) { io.disconnect(); if (!seq) run('me'); }
+        }, { threshold: 0.25 });
+        io.observe(section);
+      } else {
+        run('me');
+      }
+    })();
+    </script>
+
+  </body>
+
+</html>

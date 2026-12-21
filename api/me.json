@@ -1,0 +1,11 @@
+{
+  "name": "Alexsandro Specht",
+  "role": "Senior Software Engineer",
+  "stack": ["Java"],
+  "career_start": 2012,
+  "location": "Maringá, Brazil",
+  "links": {
+    "about": "https://alexsandrospecht.github.io/about/",
+    "contact": "https://alexsandrospecht.github.io/api/contact.json"
+  }
+}

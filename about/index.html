@@ -6,42 +6,253 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="author" content="Alexsandro Specht">
-    
-    <meta name="keywords" content="developer,personal">
 
-    <base href="https://alexsandrospecht.github.io">
     <title>
   About · a.specht
 </title>
 
     <link rel="canonical" href="https://alexsandrospecht.github.io/about/">
 
+    <meta name="description" content="About Alexsandro Specht, Senior Software Engineer: profile, experience and contact details.">
+
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="a.specht">
+    <meta property="og:title" content="About · Alexsandro Specht">
+    <meta property="og:description" content="About Alexsandro Specht, Senior Software Engineer: profile, experience and contact details.">
+    <meta property="og:url" content="https://alexsandrospecht.github.io/about/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="About · Alexsandro Specht">
+    <meta name="twitter:description" content="About Alexsandro Specht, Senior Software Engineer: profile, experience and contact details.">
+
     <link  rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Mono:400,700">
-    <link rel="stylesheet" href="//cdn.rawgit.com/necolas/normalize.css/master/normalize.css">
-    <link rel="stylesheet" href="https://alexsandrospecht.github.io/css/style.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.css">
+    <link rel="stylesheet" href="/css/style.min.css">
 
-    
+    <link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
+    <link rel="icon" type="image/png" href="/images/favicon-16x16.png" sizes="16x16">
 
-    <link rel="icon" type="image/png" href="https://alexsandrospecht.github.io/images/favicon-32x32.png" sizes="32x32">
-    <link rel="icon" type="image/png" href="https://alexsandrospecht.github.io/images/favicon-16x16.png" sizes="16x16">
+    <style>
+      .content.about-page { margin-top: 0; }
 
-    
+      /* header band with a subtle parallax grid, echoing the home hero */
+      .page-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 8rem 0 6.4rem;
+        border-bottom: 2px solid #000;
+      }
+      .page-hero .layer-grid {
+        position: absolute;
+        inset: -40% -5%;
+        background-image: radial-gradient(#cfcfcf 1px, transparent 1.2px);
+        background-size: 2.4rem 2.4rem;
+        -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 90%);
+                mask-image: linear-gradient(to bottom, #000 20%, transparent 90%);
+        pointer-events: none;
+        will-change: transform;
+      }
+      .page-hero .container { position: relative; }
+      .page-hero .prompt {
+        display: inline-block;
+        font-size: 1.4rem;
+        color: #fefefe;
+        background: #000;
+        padding: .2rem 1rem;
+        letter-spacing: .1em;
+      }
+      .content article header.page-hero h1 {
+        font-size: clamp(3.6rem, 7vw, 6.4rem);
+        line-height: 1.05;
+        margin: 2.4rem 0 2.4rem;
+      }
 
-    <meta name="generator" content="Hugo 0.42.1" />
+      /* two-column body */
+      .about-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
+        gap: 4rem;
+        padding: 6.4rem 0 3.2rem;
+      }
+      .about-grid h2 {
+        font-size: 1.6rem;
+        letter-spacing: .15em;
+        margin: 0 0 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+      }
+      .about-grid h2::before {
+        content: "";
+        width: 2.4rem;
+        height: 2px;
+        background: #000;
+      }
+
+      .terminal {
+        border: 2px solid #000;
+        box-shadow: .8rem .8rem 0 #000;
+        background: #fefefe;
+      }
+      .terminal-bar {
+        background: #000;
+        color: #fefefe;
+        font-size: 1.2rem;
+        padding: .4rem 1.2rem;
+        letter-spacing: .1em;
+      }
+      .profile {
+        margin: 0;
+        padding: 2.4rem;
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 1.2rem 2.4rem;
+        font-size: 1.5rem;
+      }
+      .profile dt { color: #36c; font-weight: 700; }
+      .profile dt::after { content: ":"; color: #323232; }
+      .profile dd { margin: 0; }
+
+      .contact-list { list-style: none; padding: 0; margin: 0; }
+      .contact-list li + li { margin-top: 1.6rem; }
+      .contact-list a {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.6rem;
+        border: 2px solid #000;
+        padding: 1.4rem 1.8rem;
+        font-weight: 400;
+        transition: background .2s, color .2s, transform .2s, box-shadow .2s;
+      }
+      .contact-list a .label {
+        font-weight: 700;
+        font-size: 1.2rem;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+      }
+      .contact-list a .value { overflow-wrap: anywhere; text-align: right; }
+      .contact-list a:hover,
+      .contact-list a:focus {
+        background: #000;
+        color: #fefefe;
+        text-decoration: none;
+        transform: translate(-2px, -2px);
+        box-shadow: .4rem .4rem 0 #323232;
+      }
+
+      /* ---------- top navigation, matching the hero ---------- */
+      .navigation { height: auto; position: relative; z-index: 5; }
+      .navigation .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1.6rem;
+        padding-bottom: 1.6rem;
+      }
+      .navigation a.navigation-title {
+        line-height: 1;
+        background: #000;
+        color: #fefefe;
+        padding: .6rem 1.2rem;
+        letter-spacing: .1em;
+        text-transform: none;
+        transition: transform .2s, box-shadow .2s;
+      }
+      .navigation a.navigation-title::before { content: "~/"; opacity: .6; }
+      .navigation a.navigation-title:hover,
+      .navigation a.navigation-title:focus {
+        text-decoration: none;
+        transform: translate(-2px, -2px);
+        box-shadow: .3rem .3rem 0 #323232;
+      }
+      .navigation ul.navigation-list { float: none; padding: 0; display: flex; gap: 1rem; }
+      .navigation ul li a.navigation-link {
+        display: inline-block;
+        margin: 0;
+        line-height: 1;
+        border: 2px solid #000;
+        padding: .5rem 1.4rem;
+        font-size: 1.4rem;
+        letter-spacing: .1em;
+        transition: background .2s, color .2s, transform .2s;
+      }
+      .navigation ul li a.navigation-link:hover,
+      .navigation ul li a.navigation-link:focus,
+      .navigation ul li a.navigation-link[aria-current="page"] {
+        background: #000;
+        color: #fefefe;
+        text-decoration: none;
+      }
+      .navigation ul li a.navigation-link:hover { transform: translateY(-2px); }
+
+      @media (max-width: 600px) {
+        .page-hero { padding: 4.8rem 0 4rem; }
+        .content article header.page-hero h1 { margin-bottom: 0; }
+        .about-grid { padding-top: 4.8rem; gap: 4.8rem; }
+        .terminal { box-shadow: .5rem .5rem 0 #000; }
+        .profile { padding: 2rem 1.6rem; gap: .8rem 1.6rem; font-size: 1.4rem; }
+        .contact-list a { flex-direction: column; align-items: flex-start; gap: .4rem; }
+        .contact-list a .value { text-align: left; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page-hero .layer-grid { transform: none !important; }
+      }
+      /* ---------- footer ---------- */
+      .site-footer {
+        border-top: 2px solid #000;
+        margin-top: 4.8rem;
+        background: #fefefe;
+        position: relative;
+        z-index: 3;
+      }
+      .site-footer .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.6rem;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        font-size: 1.2rem;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+      }
+      .site-footer .footer-actions { display: flex; gap: 1rem; }
+      .site-footer .footer-actions a { white-space: nowrap; }
+      @media (max-width: 600px) {
+        .site-footer .container { flex-wrap: wrap; gap: 1.2rem; }
+      }
+      .site-footer a.dont { border-style: dashed; color: #323232; }
+      .site-footer a.dont:hover,
+      .site-footer a.dont:focus { border-style: solid; border-color: #c33; background: #c33; color: #fefefe; }
+      .site-footer a {
+        border: 2px solid #000;
+        padding: .3rem 1rem;
+        line-height: 1;
+        transition: background .2s, color .2s;
+      }
+      .site-footer a:hover,
+      .site-footer a:focus {
+        background: #000;
+        color: #fefefe;
+        text-decoration: none;
+      }
+    </style>
   </head>
 
   <body>
     <main class="wrapper">
       <nav class="navigation">
   <section class="container">
-    <a class="navigation-title" href="https://alexsandrospecht.github.io">
-      a.specht
-    </a>
+    <a class="navigation-title" href="/">a.specht</a>
     
     <ul class="navigation-list float-right">
       
       <li class="navigation-item">
-        <a class="navigation-link" href="https://alexsandrospecht.github.io/about/">About</a>
+        <a aria-current="page" class="navigation-link" href="/about/">About</a>
+      </li>
+      <li class="navigation-item">
+        <a class="navigation-link" href="/api/">API</a>
       </li>
       
     </ul>
@@ -49,41 +260,81 @@
   </section>
 </nav>
 
+      <div class="content about-page">
 
-      <div class="content">
-        
-  <section class="container page">
   <article>
-    <header>
-      <h1>About</h1>
+    <header class="page-hero">
+      <div class="layer-grid" aria-hidden="true"></div>
+      <div class="container">
+        <span class="prompt">~/a.specht/about</span>
+        <h1>About</h1>
+      </div>
     </header>
 
-    
+    <section class="container">
+      <div class="about-grid">
+        <div>
+          <h2>Profile</h2>
+          <div class="terminal">
+            <div class="terminal-bar">profile.yml</div>
+            <dl class="profile">
+              <dt>name</dt>       <dd>Alexsandro Specht</dd>
+              <dt>role</dt>       <dd>Senior Software Engineer</dd>
+              <dt>stack</dt>      <dd>Java</dd>
+              <dt>experience</dt> <dd><span class="exp-years" data-since="2012">14+ years</span> (since 2012)</dd>
+              <dt>location</dt>   <dd>Maringá, Brazil</dd>
+            </dl>
+          </div>
+        </div>
 
-<p>Software Developer with 5+ years of experience. Currently working as a backend java developer based in Maringá, Brazil.</p>
-
-<h2 id="contact">Contact</h2>
-
-<ul>
-<li><strong>PHONE</strong>: +55 44 9 9848 2788</li>
-<li><strong>EMAIL</strong>: alexsandrospecht@gmail.com</li>
-</ul>
-
+        <div>
+          <h2 id="contact">Contact</h2>
+          <ul class="contact-list">
+            <li><a href="mailto:alexsandrospecht@gmail.com"><span class="label">Email</span><span class="value">alexsandrospecht@gmail.com</span></a></li>
+            <li><a href="tel:+5544998482788"><span class="label">Phone</span><span class="value">+55 44 99848 2788</span></a></li>
+            <li><a href="https://github.com/alexsandrospecht"><span class="label">Github</span><span class="value">alexsandrospecht ↗</span></a></li>
+            <li><a href="https://www.linkedin.com/in/alexsandro-specht/"><span class="label">LinkedIn</span><span class="value">alexsandro-specht ↗</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
   </article>
-</section>
-
 
       </div>
 
-      <footer class="footer">
-  <section class="container">
-     © 2018    ·  Powered by <a href="https://github.com/luizdepra/hugo-coder/">Coder</a> . 
-  </section>
-</footer>
-
+      <footer class="site-footer">
+        <section class="container">
+          <span>&copy; <span class="year">2026</span> Alexsandro Specht</span>
+          <span class="footer-actions">
+            <a href="/please-dont" class="dont" rel="nofollow">please don't</a>
+            <a href="#" class="to-top">&uarr; top</a>
+          </span>
+        </section>
+      </footer>
     </main>
 
-    
+    <script>
+      document.querySelectorAll('.site-footer .year').forEach(function (el) { el.textContent = new Date().getFullYear(); });
+      document.querySelectorAll('.exp-years').forEach(function (el) { el.textContent = (new Date().getFullYear() - Number(el.dataset.since)) + '+ years'; });
+      document.querySelectorAll('.site-footer .to-top').forEach(function (el) {
+        el.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      });
+    </script>
+
+    <script>
+    (function () {
+      var grid = document.querySelector('.page-hero .layer-grid');
+      if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var ticking = false;
+      function render() {
+        ticking = false;
+        grid.style.transform = 'translate3d(0,' + (window.pageYOffset * 0.3) + 'px,0)';
+      }
+      window.addEventListener('scroll', function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(render); }
+      }, { passive: true });
+    })();
+    </script>
 
   </body>
 
